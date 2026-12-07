@@ -1,0 +1,21 @@
+name: "dragonsense_world_narrate"
+description: "DragonSense one-off world moment (Greybeards' summons, Bleak Falls bats, Ustengrav) delivered as an authored narration."
+
+eventCriteria:
+  eventType: "dragonsense_world"
+  schemaConditions:
+    - fieldPath: "mode"
+      operator: "equals"
+      value: "narrate"
+
+response:
+  type: "direct_narration"
+  content: |-
+    {% if event_json.kind == "greybeard_call" %}Uma voz imensa desce da montanha, tão alta que parece vir do próprio céu, e por um instante tudo o que vive na região fica imóvel: "Dovahkiin!"{% else if event_json.kind == "bleakfalls_bats" %}Uma colónia de morcegos irrompe da escuridão da caverna, as asas a bater tão perto que se sente o ar mexer. Quando passam, o santuário interior surge à vista. Do teto, um pilar de luz ilumina uma plataforma com um caixão central e ornamentada cantaria nórdica antiga.{% else if event_json.kind == "ustengrav_pillars" %}Pedra raspa contra pedra enquanto algo antigo se move no escuro, e então a tumba volta a silenciar.{% else %}Algo se mexe por perto.{% endif %}
+
+audience: "nearby_npcs"
+
+enabled: true
+probability: 1.0
+cooldownSeconds: 5
+priority: 7

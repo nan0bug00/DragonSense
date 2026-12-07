@@ -1,0 +1,21 @@
+name: "dragonsense_dragon_narrate"
+description: "DragonSense dragon roar delivered as an authored narration, so NPCs react to it now."
+
+eventCriteria:
+  eventType: "dragonsense_dragon"
+  schemaConditions:
+    - fieldPath: "mode"
+      operator: "equals"
+      value: "narrate"
+
+response:
+  type: "direct_narration"
+  content: |-
+    {% if event_json.kind == "roar_near" %}すぐ近くでドラゴンの咆哮が炸裂する。巨大で荒々しく、胸に響くほどだ。{% else if event_json.kind == "roar_distant" %}遠くで何か巨大なものが吼える。音は大地を渡って響き、やがて消えていく。その主はここではない。{% endif %}
+
+audience: "nearby_npcs"
+
+enabled: true
+probability: 1.0
+cooldownSeconds: 5
+priority: 7

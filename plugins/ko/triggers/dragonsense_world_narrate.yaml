@@ -1,0 +1,21 @@
+name: "dragonsense_world_narrate"
+description: "DragonSense one-off world moment (Greybeards' summons, Bleak Falls bats, Ustengrav) delivered as an authored narration."
+
+eventCriteria:
+  eventType: "dragonsense_world"
+  schemaConditions:
+    - fieldPath: "mode"
+      operator: "equals"
+      value: "narrate"
+
+response:
+  type: "direct_narration"
+  content: |-
+    {% if event_json.kind == "greybeard_call" %}거대한 목소리가 산에서 굴러 내려온다. 하늘에서 울리는 듯 크고, 잠시 영지의 모든 생명이 숨을 죽인다. "도바킨!"{% else if event_json.kind == "bleakfalls_bats" %}동굴의 어둠 속에서 박쥐 떼가 쏟아져 나온다. 날갯짓이 코앞을 스쳐 공기가 움직이는 것이 느껴진다. 그들이 지나가자 내부 성소가 모습을 드러낸다. 천장에서 내리쬐는 빛기둥이 중앙의 관과 정교한 고대 노르드 석조가 있는 단상을 비춘다.{% else if event_json.kind == "ustengrav_pillars" %}돌이 돌을 갈며 어둠 속에서 오래된 무언가가 움직이고, 이내 무덤은 다시 조용해진다.{% else %}가까이서 무언가 움직인다.{% endif %}
+
+audience: "nearby_npcs"
+
+enabled: true
+probability: 1.0
+cooldownSeconds: 5
+priority: 7

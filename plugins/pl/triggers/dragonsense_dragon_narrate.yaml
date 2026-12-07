@@ -1,0 +1,21 @@
+name: "dragonsense_dragon_narrate"
+description: "DragonSense dragon roar delivered as an authored narration, so NPCs react to it now."
+
+eventCriteria:
+  eventType: "dragonsense_dragon"
+  schemaConditions:
+    - fieldPath: "mode"
+      operator: "equals"
+      value: "narrate"
+
+response:
+  type: "direct_narration"
+  content: |-
+    {% if event_json.kind == "roar_near" %}Gdzieś blisko wybucha ryk smoka — ogromny i chrapliwy, tak głośny, że czuć go w piersi.{% else if event_json.kind == "roar_distant" %}Daleko stąd coś ogromnego ryczy. Dźwięk toczy się po ziemi i cichnie, a to, co go wydało, nie jest blisko.{% endif %}
+
+audience: "nearby_npcs"
+
+enabled: true
+probability: 1.0
+cooldownSeconds: 5
+priority: 7

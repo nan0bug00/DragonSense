@@ -48,7 +48,7 @@ namespace
             }
 
             if (SkyrimNetBridge::RegisterTypedEvent(
-                    "dragonsense_event",
+                    SkyrimNetBridge::kWorldEventType,
                     R"({"kind":"greybeard_call","mode":"narrate"})",
                     player->GetFormID())) {
                 logger::info("greybeard call: event raised");

@@ -59,6 +59,9 @@ jobs:
           $label = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
           $version = if ("${{ github.ref }}".StartsWith('refs/tags/')) { "${{ github.ref_name }}".TrimStart('v') } else { 'dev' }
           pwsh -NoProfile -File scripts/build-fomod.ps1 -Dll build/DragonSense.dll -Version $version
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/Nexus-Mods/fomod-installer/master/src/InstallScripting/XmlScript/Schemas/XmlScript5.0.xsd' -OutFile XmlScript5.0.xsd
+          pwsh -NoProfile -File scripts/validate-fomod.ps1 -Xsd XmlScript5.0.xsd -Xml package/DragonSense/fomod/ModuleConfig.xml
+          if ($LASTEXITCODE -ne 0) { throw "ModuleConfig.xml fails Vortex's FOMOD schema" }
           Compress-Archive -Path package/DragonSense/* -DestinationPath "DragonSense-$label.zip" -Force
           "ZIP_NAME=DragonSense-$label.zip" | Out-File -FilePath $env:GITHUB_ENV -Append
 

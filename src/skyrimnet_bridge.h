@@ -8,6 +8,13 @@
 // This is that unit: everything else calls through here.
 namespace SkyrimNetBridge
 {
+    // DragonSense's two event types. They are separate so a user can switch off the
+    // dragon triggers in SkyrimNet and keep the one-off world moments, or the reverse.
+    //   dragon: roar_near, roar_distant
+    //   world:  greybeard_call, bleakfalls_bats, ustengrav_pillars
+    inline constexpr const char* kDragonEventType = "dragonsense_dragon";
+    inline constexpr const char* kWorldEventType = "dragonsense_world";
+
     struct Diagnostics
     {
         int  version{ 0 };

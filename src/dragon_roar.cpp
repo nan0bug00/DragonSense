@@ -15,6 +15,7 @@
 
 #include "dragon_roar.h"
 
+#include "config.h"
 #include "skyrimnet_bridge.h"
 
 #include <atomic>
@@ -30,18 +31,7 @@
 namespace
 {
     constexpr RE::FormID kDragonKeyword = 0x035D59;  // ActorTypeDragon
-    constexpr float      kVeryCloseDistance = 2000.0f;  // near even out of combat
-    constexpr auto       kNearCooldown = std::chrono::seconds(120);
-    constexpr auto       kDistantCooldown = std::chrono::seconds(180);
-
-    // Beyond this no roar is raised, fight or not. Set just inside where the engine
-    // itself fades the roar out (SOMStereoRadDragonRoar40960 is silent at 35626,
-    // SOMMono40960 at 40960).
-    constexpr float      kMaxAudibleDistance = 34000.0f;
-
-    // Share of roars delivered as a narration NPCs react to now; the rest are
-    // stored silently as remembered events.
-    constexpr double     kNarrateChance = 0.2;
+    // Distances, cooldowns and the narrate chance come from DragonSense.ini (config.h).
 
     // Locations where roars are never raised: scripted scenes full of dragons,
     // where reactions would spam or break the scene's timing. A sublocation of
@@ -114,6 +104,18 @@ namespace
     std::chrono::steady_clock::time_point g_lastNear{};
     std::chrono::steady_clock::time_point g_lastDistant{};
 
+    std::mutex          g_statusMutex;
+    DragonRoar::LastRoar g_lastRoar;
+
+    void Record(float a_distance, std::string a_outcome)
+    {
+        std::scoped_lock lock{ g_statusMutex };
+        g_lastRoar.seen = true;
+        g_lastRoar.distance = a_distance;
+        g_lastRoar.outcome = std::move(a_outcome);
+        g_lastRoar.when = std::chrono::steady_clock::now();
+    }
+
     const char* ClassName(RoarClass a_class)
     {
         return a_class == RoarClass::kDistant ? "distant" : "near";
@@ -122,8 +124,8 @@ namespace
     // Most roars are remembered as a stored event; a few provoke a reaction.
     bool RollNarrate()
     {
-        static std::mt19937               engine{ std::random_device{}() };
-        static std::bernoulli_distribution dist{ kNarrateChance };
+        static std::mt19937          engine{ std::random_device{}() };
+        std::bernoulli_distribution dist{ Config::Get().narrateChance };
         return dist(engine);
     }
 
@@ -181,7 +183,7 @@ namespace
         const std::string payload =
             std::string{ R"({"kind":")" } + std::string{ a_kind } + R"(","mode":"narrate"})";
 
-        if (SkyrimNetBridge::RegisterTypedEvent("dragonsense_event", payload.c_str(), player->GetFormID())) {
+        if (SkyrimNetBridge::RegisterTypedEvent(SkyrimNetBridge::kWorldEventType, payload.c_str(), player->GetFormID())) {
             logger::info("moment [{}]: raised", a_kind);
         } else {
             logger::warn("moment [{}]: SkyrimNet refused the event", a_kind);
@@ -292,13 +294,15 @@ namespace
         const bool isNear = a_class == RoarClass::kNear;
 
         auto& last = isNear ? g_lastNear : g_lastDistant;
-        const auto cooldown = isNear ? kNearCooldown : kDistantCooldown;
+        const auto settings = Config::Get();
+        const auto cooldown = isNear ? settings.NearCooldown() : settings.DistantCooldown();
 
         const auto now = std::chrono::steady_clock::now();
         if (last.time_since_epoch().count() != 0 && now - last < cooldown) {
             const auto remaining =
                 std::chrono::duration_cast<std::chrono::seconds>(cooldown - (now - last)).count();
             logger::info("episode [{}]: suppressed, {}s of cooldown left", ClassName(a_class), remaining);
+            Record(a_distance, std::format("{}, ignored: {}s of cooldown left", ClassName(a_class), remaining));
             return;
         }
 
@@ -314,14 +318,16 @@ namespace
         char payload[96];
         std::snprintf(payload, sizeof(payload), R"({"kind":"%s","mode":"%s"})", kind, mode);
 
-        if (!SkyrimNetBridge::RegisterTypedEvent("dragonsense_event", payload, player->GetFormID())) {
+        if (!SkyrimNetBridge::RegisterTypedEvent(SkyrimNetBridge::kDragonEventType, payload, player->GetFormID())) {
             logger::warn("episode [{}]: SkyrimNet refused the event (memory ready={})",
                          ClassName(a_class),
                          SkyrimNetBridge::MemorySystemReady());
+            Record(a_distance, std::format("{}, refused by SkyrimNet", ClassName(a_class)));
             return;
         }
 
         last = now;
+        Record(a_distance, std::format("{}, sent to NPCs as {}", ClassName(a_class), mode));
         logger::info("episode [{}]: raised mode={} (nearest dragon was {})",
                      ClassName(a_class),
                      mode,
@@ -355,16 +361,19 @@ namespace
                          observations.size(),
                          excluded->GetName(),
                          excluded->GetFormID());
+            Record(-1.0f, std::format("ignored: you are in {}, where roars are switched off", excluded->GetName()));
             return;
         }
 
         const auto dragon = ProbeDragons();
 
-        if (dragon.distance > kMaxAudibleDistance) {
+        const float maxDistance = Config::Get().maxRoarDistance;
+        if (dragon.distance > maxDistance) {
             logger::info("episode: {} roar resolve(s) dropped, nearest dragon {} units is past the {} unit cutoff",
                          observations.size(),
                          static_cast<int>(dragon.distance),
-                         static_cast<int>(kMaxAudibleDistance));
+                         static_cast<int>(maxDistance));
+            Record(dragon.distance, std::format("ignored: past the {} unit limit", static_cast<int>(maxDistance)));
             return;
         }
 
@@ -381,7 +390,7 @@ namespace
         if (dragon.distance >= 0.0f) {
             // A dragon in combat is always near: it is the fight in front of you,
             // wherever it happens to be circling at that moment.
-            const bool veryClose = dragon.distance <= kVeryCloseDistance;
+            const bool veryClose = dragon.distance <= Config::Get().veryCloseDistance;
             roarClass = (dragon.inCombat || veryClose) ? RoarClass::kNear : RoarClass::kDistant;
         } else {
             roarClass = sawNearVariant ? RoarClass::kNear : RoarClass::kDistant;
@@ -503,6 +512,12 @@ namespace
 
 namespace DragonRoar
 {
+    LastRoar GetLastRoar()
+    {
+        std::scoped_lock lock{ g_statusMutex };
+        return g_lastRoar;
+    }
+
     void OnDataLoaded()
     {
         g_mainThreadId = ::GetCurrentThreadId();

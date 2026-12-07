@@ -40,7 +40,7 @@ namespace
             }
 
             if (SkyrimNetBridge::RegisterTypedEvent(
-                    "dragonsense_event",
+                    SkyrimNetBridge::kWorldEventType,
                     R"({"kind":"bleakfalls_bats","mode":"narrate"})",
                     player->GetFormID())) {
                 logger::info("bats: event raised");

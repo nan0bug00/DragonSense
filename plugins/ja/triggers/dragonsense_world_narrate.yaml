@@ -1,0 +1,21 @@
+name: "dragonsense_world_narrate"
+description: "DragonSense one-off world moment (Greybeards' summons, Bleak Falls bats, Ustengrav) delivered as an authored narration."
+
+eventCriteria:
+  eventType: "dragonsense_world"
+  schemaConditions:
+    - fieldPath: "mode"
+      operator: "equals"
+      value: "narrate"
+
+response:
+  type: "direct_narration"
+  content: |-
+    {% if event_json.kind == "greybeard_call" %}山から巨大な声が転がり落ちてくる。空そのものから響くかのようで、一瞬、領内の生きとし生けるものすべてが息を潜める。「ドヴァキン！」{% else if event_json.kind == "bleakfalls_bats" %}洞窟の闇からコウモリの群れが飛び出す。羽音はすぐ近くで空気の動きを感じるほどだ。彼らが飛び去ると、内陣が姿を現す。天井から差す光の柱が、中央の棺と精巧な古代ノルドの石細工を備えた壇を照らしている。{% else if event_json.kind == "ustengrav_pillars" %}石が石を擦る音が響き、暗闇で何か古いものが動き出す。やがて墓所は再び静まり返る。{% else %}近くで何かが動いた。{% endif %}
+
+audience: "nearby_npcs"
+
+enabled: true
+probability: 1.0
+cooldownSeconds: 5
+priority: 7

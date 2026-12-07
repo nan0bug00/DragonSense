@@ -37,6 +37,16 @@ foreach ($name in $artifacts) {
     Write-Output ("deployed {0}  ({1:N0} bytes, {2})" -f $item.Name, $item.Length, $item.LastWriteTime.ToString('HH:mm:ss'))
 }
 
+# The INI ships with the DLL. An existing one is kept, so settings saved from the
+# in-game page survive a redeploy.
+$iniDest = Join-Path $destDir 'DragonSense.ini'
+if (-not (Test-Path $iniDest)) {
+    Copy-Item (Join-Path $projectRoot 'config\DragonSense.ini') $destDir -Force
+    Write-Output "deployed DragonSense.ini"
+} else {
+    Write-Output "kept existing DragonSense.ini"
+}
+
 # The English content plugin, as a local external layer, for testing without the Hub.
 $layerDest = Join-Path $destDir 'SkyrimNet\external\stoptryharding.dragonsense'
 if (Test-Path $layerDest) {

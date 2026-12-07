@@ -4,6 +4,7 @@ param(
     [string]$PluginsDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'plugins'),
     [string]$Output     = (Join-Path (Split-Path -Parent $PSScriptRoot) 'package\DragonSense'),
     [string]$Dll        = (Join-Path (Split-Path -Parent $PSScriptRoot) 'build\DragonSense.dll'),
+    [string]$Ini        = (Join-Path (Split-Path -Parent $PSScriptRoot) 'config\DragonSense.ini'),
     [string]$Version    = '0.0.0'
 )
 
@@ -11,6 +12,7 @@ $ErrorActionPreference = 'Stop'
 
 if (-not (Test-Path $Dll)) { throw "missing DLL: $Dll" }
 if (-not (Test-Path $PluginsDir)) { throw "missing plugins: $PluginsDir" }
+if (-not (Test-Path $Ini)) { throw "missing INI: $Ini" }
 
 $names = [ordered]@{
     en      = 'English'
@@ -32,6 +34,7 @@ if (Test-Path $Output) { Remove-Item $Output -Recurse -Force }
 $core = Join-Path $Output 'core\SKSE\Plugins'
 New-Item -ItemType Directory -Force -Path $core | Out-Null
 Copy-Item $Dll $core -Force
+Copy-Item $Ini $core -Force
 
 # Every language installs into the same layer directory, and SkyrimNet refuses an
 # external layer whose directory is not named for its manifest id.
@@ -66,7 +69,7 @@ $info = @"
   <Name>DragonSense</Name>
   <Author>stoptryharding</Author>
   <Version>$Version</Version>
-  <Description>NPCs hear a dragon's roar and the Greybeards' summons. Choose one language.</Description>
+  <Description>NPCs hear dragon roars and one-off world moments. Choose one language.</Description>
   <Website>https://github.com/nan0bug00/DragonSense</Website>
 </fomod>
 "@

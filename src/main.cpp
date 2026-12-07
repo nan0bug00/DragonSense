@@ -1,5 +1,7 @@
 #include "bats_moment.h"
+#include "config.h"
 #include "dragon_roar.h"
+#include "menu.h"
 #include "skyrimnet_bridge.h"
 #include "world_events.h"
 
@@ -8,7 +10,7 @@
 namespace
 {
     constexpr auto kPluginName = "DragonSense"sv;
-    constexpr auto kPluginVersion = "0.2.0"sv;
+    constexpr auto kPluginVersion = std::string_view{ DRAGONSENSE_VERSION };
 
     std::once_flag g_roarOnce;
 
@@ -66,6 +68,8 @@ namespace
             ProbeSkyrimNet("kDataLoaded");
 
             std::call_once(g_roarOnce, [] {
+                Config::Load();
+                Menu::Register();
                 DragonRoar::OnDataLoaded();
                 WorldEvents::OnDataLoaded();
                 BatsMoment::OnDataLoaded();
@@ -81,15 +85,25 @@ namespace
             ProbeSkyrimNet("save loaded");
             BatsMoment::OnLoad();
 
-            const bool schema = SkyrimNetBridge::RegisterEventSchema(
-                "dragonsense_event",
-                "DragonSense Event",
-                "A dragon roar or other world announcement, raised by the DragonSense plugin.",
-                R"([{"name":"kind","type":0,"required":true,"description":"roar_near, roar_distant or greybeard_call."},)"
+            const bool dragonSchema = SkyrimNetBridge::RegisterEventSchema(
+                SkyrimNetBridge::kDragonEventType,
+                "DragonSense: Dragons",
+                "A dragon's roar heard near the player, raised by the DragonSense plugin.",
+                R"([{"name":"kind","type":0,"required":true,"description":"roar_near or roar_distant."},)"
                 R"({"name":"mode","type":0,"required":true,"description":"narrate or remember."}])",
                 R"({"recent_events":"Dragon event: {{kind}}","raw":"{{kind}}",)"
                 R"("compact":"{{kind}}","verbose":"Dragon event: {{kind}}"})");
-            logger::info("event schema registration dispatched = {}", schema);
+
+            const bool worldSchema = SkyrimNetBridge::RegisterEventSchema(
+                SkyrimNetBridge::kWorldEventType,
+                "DragonSense: World moments",
+                "A one-off world moment near the player, raised by the DragonSense plugin.",
+                R"([{"name":"kind","type":0,"required":true,"description":"greybeard_call, bleakfalls_bats or ustengrav_pillars."},)"
+                R"({"name":"mode","type":0,"required":true,"description":"narrate."}])",
+                R"({"recent_events":"World event: {{kind}}","raw":"{{kind}}",)"
+                R"("compact":"{{kind}}","verbose":"World event: {{kind}}"})");
+
+            logger::info("event schema registration dispatched: dragon = {}, world = {}", dragonSchema, worldSchema);
         }
     }
 }

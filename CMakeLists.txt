@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(DragonSense VERSION 0.5.1 LANGUAGES CXX)
+project(DragonSense VERSION 0.6.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,6 +22,8 @@ add_commonlibsse_plugin(DragonSense
     AUTHOR "steamuser"
     SOURCES
         src/main.cpp
+        src/config.cpp
+        src/menu.cpp
         src/skyrimnet_bridge.cpp
         src/dragon_roar.cpp
         src/world_events.cpp
@@ -30,8 +32,13 @@ add_commonlibsse_plugin(DragonSense
 
 target_compile_features(DragonSense PRIVATE cxx_std_23)
 target_compile_options(DragonSense PRIVATE /Zc:preprocessor /permissive- /EHsc /MP /W4)
-target_compile_definitions(DragonSense PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
+target_compile_definitions(DragonSense PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE
+    DRAGONSENSE_VERSION="${PROJECT_VERSION}")
 target_include_directories(DragonSense PRIVATE src)
+
+# Vendored SKSEMenuFramework.h (LGPL-2.1, QTR-Modding): header-only, it finds
+# SKSEMenuFramework.dll at runtime, so the framework stays an optional install.
+target_include_directories(DragonSense SYSTEM PRIVATE external/SKSEMenuFramework)
 
 # CommonLibSSE-NG headers are PCH-dependent; consumers force-include one.
 target_precompile_headers(DragonSense PRIVATE src/pch.h)
