@@ -36,8 +36,11 @@ New-Item -ItemType Directory -Force -Path $core | Out-Null
 Copy-Item $Dll $core -Force
 Copy-Item $Ini $core -Force
 
-# GPL-3.0: the license travels with the binary, at the archive root.
-Copy-Item (Join-Path (Split-Path -Parent $PSScriptRoot) 'LICENSE') (Join-Path $Output 'LICENSE.txt') -Force
+# The source is MIT; the DLL links GPL-3.0 CommonLibSSE-NG and is distributed under
+# the GPL. Both texts travel with the binary, at the archive root.
+$root = Split-Path -Parent $PSScriptRoot
+Copy-Item (Join-Path $root 'licenses\GPL-3.0.txt') (Join-Path $Output 'LICENSE-GPL-3.0.txt') -Force
+Copy-Item (Join-Path $root 'LICENSE') (Join-Path $Output 'LICENSE-source-MIT.txt') -Force
 
 # Every language installs into the same layer directory, and SkyrimNet refuses an
 # external layer whose directory is not named for its manifest id.

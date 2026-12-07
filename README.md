@@ -78,6 +78,8 @@ The settings page uses the [SKSE Menu Framework](https://github.com/QTR-Modding/
 
 ## License
 
-GPL-3.0-or-later. See `LICENSE`.
+The DragonSense source code is MIT. See `LICENSE`.
 
-DragonSense statically links [CommonLibSSE-NG](https://github.com/alandtse/CommonLibVR/tree/ng), which is GPL-3.0-or-later from 2026-08-20, so the plugin is GPL-3.0-or-later as well. Versions before 0.6.0 were published under MIT but were built against that same GPL CommonLibSSE-NG. Each release's source is the matching tag in this repository. The CommonLibSSE-NG commit it builds against is `COMMONLIB_REF` in `.github/workflows/release.yml`.
+The released DLL is distributed under GPL-3.0-or-later (`licenses/GPL-3.0.txt`), because it statically links [CommonLibSSE-NG](https://github.com/alandtse/CommonLibVR/tree/ng), which is GPL-3.0-or-later from 2026-08-20. MIT is GPL-compatible, so the source keeps its own license: you can reuse DragonSense's code under MIT. Only the compiled plugin, combined with CommonLibSSE-NG, carries the GPL terms. Each release's source is the matching tag in this repository. The CommonLibSSE-NG commit it builds against is `COMMONLIB_REF` in `.github/workflows/release.yml`.
+
+`external/SKSEMenuFramework/SKSEMenuFramework.h` is QTR-Modding's SDK header and keeps its own license, LGPL-2.1.
