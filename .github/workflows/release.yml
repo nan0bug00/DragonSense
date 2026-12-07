@@ -14,8 +14,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pinned to the commit local builds use, so a release matches what was tested.
+      # The tip of `ng` moves (19.0.0 made breaking changes and needs the openvr
+      # submodule). Bump this deliberately, together with the local checkout.
       - name: Fetch CommonLibSSE-NG
-        run: git clone --branch ng --depth 1 https://github.com/alandtse/CommonLibVR.git lib/commonlibsse-ng
+        env:
+          COMMONLIB_REF: 12d61f3c39f7d4ba1b1ab543df2bca0e613dc747  # 13.1.0
+        run: |
+          git init lib/commonlibsse-ng
+          git -C lib/commonlibsse-ng remote add origin https://github.com/alandtse/CommonLibVR.git
+          git -C lib/commonlibsse-ng fetch --depth 1 origin $env:COMMONLIB_REF
+          git -C lib/commonlibsse-ng checkout --detach FETCH_HEAD
+          git -C lib/commonlibsse-ng submodule update --init --depth 1
+          if ($LASTEXITCODE -ne 0) { throw "CommonLibSSE-NG fetch failed" }
 
       - name: Set up MSVC
         uses: ilammy/msvc-dev-cmd@v1
