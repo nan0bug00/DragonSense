@@ -78,4 +78,6 @@ The settings page uses the [SKSE Menu Framework](https://github.com/QTR-Modding/
 
 ## License
 
-MIT. See `LICENSE`.
+GPL-3.0-or-later. See `LICENSE`.
+
+DragonSense statically links [CommonLibSSE-NG](https://github.com/alandtse/CommonLibVR/tree/ng), which is GPL-3.0-or-later from 2026-08-20, so the plugin is GPL-3.0-or-later as well. Versions before 0.6.0 were published under MIT but were built against that same GPL CommonLibSSE-NG. Each release's source is the matching tag in this repository. The CommonLibSSE-NG commit it builds against is `COMMONLIB_REF` in `.github/workflows/release.yml`.
